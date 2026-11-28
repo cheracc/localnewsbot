@@ -2,7 +2,9 @@ from __future__ import annotations
 import feedparser
 import datetime
 import logging
+import requests
 
+from bs4 import BeautifulSoup
 from src.bsky_post import BskyPost
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
@@ -66,6 +68,8 @@ class RSS_Source():
                 if any(ext in str(enc_url).lower() for ext in ["jpg", "jpeg", "png", "gif"]):
                     img_url = enc_url
 
+            article_text = extract_text_from_url(str(entry.link))
+
             article = BskyPost(
                 source_name=self._name,
                 headline=str(entry.title),
@@ -76,6 +80,7 @@ class RSS_Source():
                 tag=self._tag,
                 config = self._config
             )
+            article.post_text = article_text
             articles.append(article)
         return articles
     
@@ -102,3 +107,14 @@ def get_rss_feeds(config: Config) -> list[BskyPost]: # type: ignore
 
     config.logger.info(f" Fetched {len(articles)} articles from RSS feeds.")
     return articles
+
+def extract_text_from_url(url: str) -> str:
+    response = requests.get(url)
+
+    try:
+        response.raise_for_status()
+    except:
+        return ""
+
+    soup = BeautifulSoup(response.text, "html.parser")
+    return soup.get_text(separator=" ", strip=True)

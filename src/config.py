@@ -187,17 +187,20 @@ class Config:
     def get_gemini_api_key(self) -> str:
         return self.__main_config.get("gemini_api_key", "")
     
-    def get_gemini_model(self) -> str:
+    def get_failover_model(self) -> str:
         return self.__main_config.get("gemini_model", "")
 
-    def get_scoring_model(self) -> str:
+    def get_low_complexity_model(self) -> str:
         return self.__main_config.get("gemini_scoring_model", "")
 
-    def get_summarizing_model(self) -> str:
+    def get_high_complexity_model(self) -> str:
         return self.__main_config.get("gemini_summarizing_model", "")
     
     def get_ai_summary_prompt(self) -> str:
         return self.__main_config.get("ai_summary_prompt", "")
+
+    def get_ai_filter_prompt(self) -> str:
+        return self.__main_config.get("ai_filter_prompt", "")
 
     def get_delay_between_posts_seconds(self) -> int:
         return self.__main_config.get("delay_between_posts_in_seconds", 3)
