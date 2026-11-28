@@ -7,4 +7,6 @@ log/
 .gitignore
 config/
 data/
+venv/
+.vscode/
 

@@ -43,13 +43,32 @@ class Summarizer:
         try:
             article_content = f"Headline: {post.headline}\n\nDescription: {post.description}"
             response = self.client.models.generate_content(
-                model=self.config.get_gemini_model(),
+                model=self.config.get_summarizing_model(),
                 contents=self.config.get_ai_summary_prompt() + article_content,
             )
             return response.text if response and response.text else ""
-        except Exception as e:
-            self.logger.error(f"Error generating summary for {post.headline}: {e}")
-            return ""
+
+        except:
+            try:
+                article_content = f"Headline: {post.headline}\n\nDescription: {post.description}"
+                response = self.client.models.generate_content(
+                    model=self.config.get_scoring_model(),
+                    contents=self.config.get_ai_summary_prompt() + article_content,
+                )
+                return response.text if response and response.text else ""
+
+            except:
+                try:
+                    article_content = f"Headline: {post.headline}\n\nDescription: {post.description}"
+                    response = self.client.models.generate_content(
+                        model=self.config.get_gemini_model(),
+                        contents=self.config.get_ai_summary_prompt() + article_content,
+                    )
+                    return response.text if response and response.text else ""
+
+                except Exception as e:
+                    self.logger.error(f"Error generating summary for {post.headline}: {e}")
+                    return ""
     
     def is_enabled(self) -> bool:
         """Return whether AI summarization is enabled."""

@@ -37,8 +37,8 @@ class AIFilter(NewsFilter):
         Filter articles using AI quality scoring.
         
         Articles are scored 0-1 where:
-        - 1.0 = high quality, relevant local news
-        - 0.5 = borderline quality
+        - 1.0 = high quality, relevant local news to the Harrisburg, PA area and surrounding region
+        - 0.5 = borderline quality and relevance
         - 0.0 = low quality, spam, not relevant
         
         Articles scoring above the quality threshold are kept.
@@ -70,7 +70,10 @@ class AIFilter(NewsFilter):
         
         for article in working_articles:
             score = self._score_article(article)
-            if score >= quality_threshold:
+            if score == -1.0:
+                self.logger.debug(f"AI Error, skipping for now.")
+                #scored_articles.append(article)
+            elif score >= quality_threshold:
                 self.logger.debug(f"Article passed AI filter (score: {score:.2f}): {article.headline}")
                 scored_articles.append(article)
             else:
@@ -82,7 +85,7 @@ class AIFilter(NewsFilter):
         if removed_articles:
             self.logger.info(" The following articles were removed by AI filter:")
             for article in removed_articles:
-                self.logger.info(f"   -  {article.headline}({article.source_name})")
+                self.logger.info(f"   -  {article.headline} ({article.source_name})")
         
         return scored_articles
     
@@ -100,7 +103,7 @@ class AIFilter(NewsFilter):
             prompt = f"""Rate the quality and relevance of this local news article on a scale of 0 to 1.
             
 Consider:
-- Is this relevant to the local community of South Central Pennsylvania?
+- Is this relevant to the local community of Harrisburg, Pennsylvania and surrounding areas?
 - Is the content factual and well-written?
 - Is this newsworthy (not spam or clickbait)?
 - Would a local news reader find this interesting?
@@ -111,6 +114,7 @@ Score Poorly If:
 - The article is an opinion piece or letter to the editor.
 - The article is clickbait, sensationalized, or has misleading headlines.
 - The article is about national sports, unless it has a strong local angle (e.g., local player)
+- The article is an advertisement disguised as a news article
 
 Scoring guide:
 0.0-0.3: Low quality, spam, not newsworthy
@@ -125,7 +129,7 @@ Description: {article.description[:500]}
 Response: Provide ONLY a decimal number between 0 and 1 (e.g., 0.75). No explanation needed."""
 
             response = self.client.models.generate_content(
-                model=self.config.get_gemini_model(),
+                model=self.config.get_scoring_model(),
                 contents=prompt
             )
             
@@ -136,11 +140,29 @@ Response: Provide ONLY a decimal number between 0 and 1 (e.g., 0.75). No explana
                     return max(0.0, min(1.0, score))
                 except ValueError:
                     self.logger.warning(f"Could not parse AI score response: {response.text}")
-                    return 0.5
+                    return -1.0
             else:
                 self.logger.warning("Empty response from AI quality scorer")
-                return 0.5
+                return -1.0
                 
         except Exception as e:
-            self.logger.error(f"Error scoring article '{article.headline}': {e}")
-            return 0.5
+            try:
+                response = self.client.models.generate_content(
+                    model=self.config.get_gemini_model(),
+                    contents=prompt
+                )
+
+                if response and response.txt:
+                    try:
+                        score = float(response.text.strip())
+                        return max(0.0, min(1.0, score))
+                    except ValueError:
+                        self.logger.warning(f"Could not parse AI score response: {response.text}")
+                        return -1.0
+                else:
+                    self.logger.warning("Empty response from AI")
+                    return -1.0
+
+            except:
+                self.logger.error(f"Error scoring article '{article.headline}': {e}")
+                return -1.0

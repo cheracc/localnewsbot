@@ -189,6 +189,12 @@ class Config:
     
     def get_gemini_model(self) -> str:
         return self.__main_config.get("gemini_model", "")
+
+    def get_scoring_model(self) -> str:
+        return self.__main_config.get("gemini_scoring_model", "")
+
+    def get_summarizing_model(self) -> str:
+        return self.__main_config.get("gemini_summarizing_model", "")
     
     def get_ai_summary_prompt(self) -> str:
         return self.__main_config.get("ai_summary_prompt", "")
