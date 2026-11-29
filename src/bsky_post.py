@@ -24,8 +24,7 @@ class BskyPost:
 
     # gets the text of the post as it will be seen on Bluesky, including tags
     def get_post_text(self) -> str: 
-        if not self.post_text:
-            self.post_text = self.get_ai_summary()
+        self.post_text = self.get_ai_summary()
         if not self.post_text:
             if self.config.get_summarizer().is_enabled():
                 self.config.logger.debug("Could not get AI summary, falling back to headline and description.")

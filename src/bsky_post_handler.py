@@ -74,7 +74,7 @@ class BskyPostHandler:
 
     def get_embed_card(self, bsky_post: BskyPost) -> models.AppBskyEmbedExternal.Main:
         card = models.AppBskyEmbedExternal.External(
-            uri=bsky_post.link,
+            uri=bsky_post.link, # type: ignore
             title=re.sub(r'<[^>]+>', '', bsky_post.headline),
             description=re.sub(r'<[^>]+>', '', bsky_post.description),
         )
@@ -159,7 +159,9 @@ class BskyPostHandler:
             return ""
     
     def create_post_new(self, bsky_post: BskyPost) -> bool:
-        text = bsky_post.get_post_text()
+        text = bsky_post.post_text
+        if not text:
+            text = bsky_post.get_post_text()
         profile_identity = self.config.get_bsky_account().handle
         embed = self.get_embed_card(bsky_post)
         facets = self.parse_facets_new(text)

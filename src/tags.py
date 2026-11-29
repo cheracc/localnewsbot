@@ -19,7 +19,9 @@ def _assign_tags_from_keywords(article: BskyPost, tags_config: Dict[str, list[st
 def add_tags_to_post(article: BskyPost, tags_config: Dict[str, list[str]]) -> tuple[str, str]:
     tags = _assign_tags_from_keywords(article, tags_config)
     tags.append(article.tag)  # Include the tag of the source
-    post_text = article.get_post_text()
+    post_text = article.post_text
+    if not post_text:
+        post_text = article.get_post_text()
     if not tags:
         return post_text, ""
     tag_str = " ".join(f"#{tag} " for tag in tags)

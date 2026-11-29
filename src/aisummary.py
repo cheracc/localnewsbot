@@ -1,5 +1,4 @@
 from __future__ import annotations
-from google import genai
 from typing import TYPE_CHECKING
 from src.gemini_handler import GeminiHandler
 if TYPE_CHECKING:
